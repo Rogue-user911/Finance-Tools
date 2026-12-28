@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <title>Savings Goal</title>
+        <style>
+            body {
+                background: #cdd0d3;
+                font-family: Verdana, sans-serif;
+                font-size: 13px;
+                text-align: center;
+            }
+            div {
+               background: #cccccc;
+               border: 4px outset white;
+               max-width: 440px;
+               margin: 20px auto;
+               padding: 10px;
+            }
+            
+            h1{
+            background: rgb(20, 20, 222);
+                color: yellow;
+                font: bold 24px "Comic Sans MS";
+                padding: 6px;
+            }
+        </style>
+    </head>
+    <body>
+<div>
+    <h1>~ Savings Goal ~</h1>
+    <p>Saving for: <input id="item"></p>
+    <p>Price: <input id="price" type="number"></p>
+    <p>Saved so far:
+        <input id="saved" type="number"></p>
+        <p>Yearly income
+            <input id="pay" type="number"></p>
+            <p>Percent of pay you save: <input id="percent" type="number"></p>
+        <p> Or saved per week:
+        <input id="weekly" type="number"></p>
+        <button onclick="check()">Check Goal</button>
+        <p id="result"></p>
+        <p>
+            <button onclick="location.href='index.html'">
+                Back To Tracker
+            </button>
+        </p>>
+</div>
+
+<script>
+function get(id) {
+    return document.getElementById(id);
+}
+
+let list = JSON.parse(
+    localStorage.getItem("money") || "[]"
+);
+let total = 0;
+for (let entry of list) {
+    total = total + (entry.amount ?? entry);
+}
+get("saved").value = total.toFixed(2);
+
+function check(){
+    let price = Number(get("price").value);
+    let saved = Number(get("saved").value);
+    let weekly = Number(get("weekly").value);
+    let pay = Number(get("pay").value);
+    let percent = Number(get("percent").value);
+    if (weekly <= 0 && pay > 0 && percent > 0) {
+        weekly = pay * percent / 100 / 52;
+    }
+
+    let item = get("item").value || "your goal";
+    let left = price - saved;
+    let message;
+
+    if (price <= 0) {
+        message = "Enter a price above 0";
+    } else if (left <=0) {
+        message = "You have enough for " + item;
+    }
+    else if (weekly <= 0) {
+        message = "Enter a weekly amount," + " or yearly pay AND percent";
+    }
+   else {
+   let days = 
+   Math.ceil(left * 7 / weekly);
+   let years = Math.floor(days / 365);
+   let extra = days % 365;
+   message = years + " years and " +
+   extra + " days until " + item;
+}
+get("result").textContent = message;
+}
+</script>
+    </body>
+</html>
