@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <title>Money Tracker</title>
+        <style>
+            body {
+         background: #cdd0d3;
+         font-family: Verdana, sans-serif;
+         font-size: 13px;
+         text-align: center;
+        }
+div{
+background: #cccccc;
+border: 4px outset white;
+max-width: 440px;
+margin: 20px auto;
+padding: 10px;
+}
+h1 {
+    background: rgb(20, 20, 222);
+    color:yellow;
+    font: bold 24px "Comic Sans MS";
+    padding: 6px;
+}
+canvas {
+background: white;
+border: 3px inset white;
+max-width: 100%;
+}
+        </style>
+    </head>
+
+<body>
+<div>
+<h1>~ Money Tracker ~</h1>
+<h2 id="balance"></h2>
+<canvas id="graph"
+width="400" height="200">
+</canvas>
+
+<p>
+    Amount:
+    <input id="amount" type="number">
+</p>
+<p>
+    Name (optional):
+    <input id="name">
+    </p>
+</p>
+<button onclick="add(1)">Made Money</button>
+<button onclick="add(-1)">Lost Money</button>
+<button onclick="undo()">Undo Last</button>
+<h3>History</h3>
+<ul id="history"></ul>
+<p> 
+<button onclick="location.href='goal.html'">
+    Savings Goal
+</button>
+<button onclick="resetALL()">
+    Reset
+</button>
+</p>
+
+
+<hr>
+<small> Best viewed with eyes</small>
+</div>
+
+<script>
+
+let list = JSON.parse(
+    localStorage.getItem("money") || "[]"
+);
+
+list = list.map(e => typeof e=== "number"
+    ? { amount: e, name: ""}
+    : e
+);
+
+function add(sign) {
+let box =document.getElementById("amount");
+let number = Number(box.value);
+if (number <= 0) {
+    alert("Type a number from 0");
+    return;
+}
+let name = document.getElementById("name");
+list.push({
+    amount: number * sign,
+    name: name.value.trim()
+});
+name.value="";
+box.value = "";
+update();
+}
+
+function resetALL(){
+    if (confirm("Delete ALL entries?")) {
+        list = [];
+        update();
+    }
+}
+
+function undo(){
+    list.pop();
+    update();
+}
+
+function update() {
+    localStorage.setItem(
+        "money", JSON.stringify(list)
+    );
+
+    let history =
+    document.getElementById("history");
+    history.textContent = "";
+    let total =0;
+    let points = [0];
+    for (let entry of list) {
+        total = total + entry.amount;
+        points.push(total);
+
+        let item = document.createElement("li");
+        let label = entry.name ||
+        (entry.amount > 0
+            ? "Income" : "Expense");
+           item.textContent = label + ": " +
+           (entry.amount < 0 ? "-$" : "$") +
+           Math.abs(entry.amount).toFixed(2);
+            item.style.color = 
+            entry.amount > 0 ? "green" : "red";
+            history.prepend(item);
+        
+    }
+   document.getElementById("balance").textContent = "Balance: $" + total.toFixed(2);
+   let graph =
+    document.getElementById("graph");
+    let pen = graph.getContext("2d");
+    pen.clearRect(0, 0, 400, 200);
+    let high = Math.max(...points);
+    let low = Math.min(...points);
+    let range = high - low || 1;
+
+    pen.beginPath();
+    for (let i = 0; i < points.length; i++){
+        let x = 10 + i * 380 / 
+        (points.length -1 || 1);
+        let y = 190 -
+        (points[i]- low) * 180 /range;
+        pen.lineTo(x, y);
+    }
+    pen.strokeStyle = "blue";
+    pen.lineWidth = 3;
+    pen.stroke();
+    pen.fillText(
+        "High: $" + high.toFixed(2), 5, 12 );
+        pen.fillText(
+            "Low: $" + low.toFixed(2), 5, 195
+        );
+}
+update();
+</script>
+</body>
+</html>
